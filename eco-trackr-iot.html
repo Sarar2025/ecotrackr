@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoTrackr IoT</title>
+<style>
+body { 
+    font-family:Arial,sans-serif; background:#f5f5f5; display:flex;
+     justify-content:center; padding:20px; 
+    
+    }
+.container { 
+    max-width:400px; width:100%; background:white; border-radius:20px;
+     padding:20px; box-shadow:0 10px 20px rgba(0,0,0,0.1); 
+    }
+
+h1{
+    color:#27ae60; text-align:center;
+}
+
+.sensor-box{
+    background:#f1f8e9; border:2px dashed #27ae60; border-radius:12px; 
+    padding:15px; margin-bottom:15px; text-align:center;
+}
+
+.sensor-box div{
+    margin-bottom:8px; font-weight:600; color:#27ae60;
+}
+
+.btn-movil{
+    padding:12px 20px; border:none; border-radius:12px; margin:5px; 
+    font-weight:bold; color:white; cursor:pointer;
+}
+
+.btn-verde{background:#2ecc71;}
+
+.btn-morado{background:#9b59b6;}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🌿 EcoTrackr IoT</h1>
+
+<div class="sensor-box">
+<div>🌡 Temperatura: <span id="temperatura">--</span> °C</div>
+<div>💧 Humedad: <span id="humedad">--</span> %</div>
+<div>🌫 Calidad del aire (AQI): <span id="aqi">--</span></div>
+<div>♻ EcoTip: <span id="ecotip">--</span></div>
+
+<button id="btnNuevaLectura" class="btn-movil btn-verde">Nueva lectura</button>
+<button id="btnHablarEcoTip" class="btn-movil btn-morado">🔊 Hablar EcoTip</button>
+</div>
+</div>
+
+<script>
+// Variables
+const tempSpan=document.getElementById('temperatura');
+const humSpan=document.getElementById('humedad');
+const aqiSpan=document.getElementById('aqi');
+const ecoTipSpan=document.getElementById('ecotip');
+const btnNueva=document.getElementById('btnNuevaLectura');
+const btnHablar=document.getElementById('btnHablarEcoTip');
+
+// Función de voz
+function hablar(texto){
+    if(!window.speechSynthesis){ alert("Tu navegador no soporta síntesis de voz."); return; }
+    const msg=new SpeechSynthesisUtterance(texto);
+    msg.lang='es-ES';
+    msg.onend=()=>console.log("EcoTip leído.");
+    window.speechSynthesis.speak(msg);
+}
+
+// Función generar aleatorio
+function generarAleatorio(min,max){ return Math.random()*(max-min)+min; }
+
+// Actualizar sensores y EcoTip
+function actualizarSensores(){
+    const temp=parseFloat(generarAleatorio(18,33).toFixed(1));
+    const hum=parseFloat(generarAleatorio(40,80).toFixed(1));
+    const aqi=parseInt(generarAleatorio(20,120));
+
+    tempSpan.textContent=temp;
+    humSpan.textContent=hum;
+    aqiSpan.textContent=aqi;
+
+    let tip="Condiciones normales, sigue así";
+    if(temp>28) tip="Alta temperatura, ahorra energía";
+    else if(hum>70) tip="Alta humedad, recolecta agua de lluvia";
+    else if(aqi<50) tip="Calidad excelente, recicla al aire libre";
+
+    ecoTipSpan.textContent=tip;
+    hablar(tip);
+}
+
+// Eventos
+btnNueva.addEventListener('click', actualizarSensores);
+btnHablar.addEventListener('click', ()=>hablar(ecoTipSpan.textContent));
+
+// Actualización automática cada 10 segundos
+setInterval(actualizarSensores,10000);
+actualizarSensores();
+
+</script>
+</body>
+</html>

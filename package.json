@@ -1,0 +1,18 @@
+{
+  "name": "consola",
+  "version": "1.0.0",
+  "description": "Proyecto EcoTrackr: aplicacion wed movil que integra una **calculadora con sintesis de voz** y un modulo de **simulacion iot** para sensores ambientales con EcoTips. Permite leer resultados y consejos ambientales automaticamente mediante la **web Speech API**.\r ## Tecnologias\r -HTML5 / CSS3\r -JavaScript\r -wed Speech API\r ## Capturas\r ![EcoCalc voz] (catura-acocalc.png)\r ![EcoTrackr IOT] (captura-ecoti.png)\r ## Intalacion y ejecucion\r 1. Clonar  el repositorio:\r ¨bash\r git clone https://githutb.com/tu-usuario/ecotrackr.git",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}
