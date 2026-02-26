@@ -5,6 +5,9 @@ Proyecto EcoTrackr: aplicacion wed movil que integra una **calculadora con sinte
 -HTML5 / CSS3
 -JavaScript
 -wed Speech API
+-node.js
+-exprees
+-cors
 ## Capturas
 ![EcoCalc voz] (catura-acocalc.png)
 ![EcoTrackr IOT] (captura-ecoti.png)
@@ -25,6 +28,8 @@ Sara Rivera Salazar
 
 ## 📄 Licencia
 Proyecto académico – SENA 2026
+´´ bash
+git clone https://github.com/Sarar2025/ecotrackr.git
 
 
 
@@ -35,5 +40,4 @@ Proyecto académico – SENA 2026
 
 
 
-
-1
+1"# ecotrackr"  
