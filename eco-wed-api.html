@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>EcoCalc + API</title>
+<title>EcoCalc + API + IoT</title>
 <style>
 body {
     font-family: Arial;
@@ -54,54 +54,89 @@ button:hover {
 
 <body>
 
-<h1>🌐 EcoCalc con API</h1>
+<h1>🌍 EcoTrackr Dashboard</h1>
 
-<div id="estadoAPI" class="estado">🟡 Verificando conexión...</div>
+<!-- ESTADO API -->
+<div id="estadoAPI" class="estado">🟡 Verificando conexión API...</div>
 
 <input type="number" id="num1" placeholder="Numero 1" value="10">
 <input type="number" id="num2" placeholder="Numero 2" value="5">
 
-<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap:10px;">
-
+<div class="grid-botones">
 <button onclick="consumir('sumar')">➕ Sumar</button>
 <button onclick="consumir('restar')">➖ Restar</button>
 <button onclick="consumir('multiplicar')">✖️ Multiplicar</button>
 <button onclick="consumir('dividir')">➗ Dividir</button>
 <button onclick="consumirPorcentaje()">% Porcentaje</button>
 <button onclick="consumirSaludo()">👋 Saludar</button>
-
 </div>
 
 <div class="resultado">
-    <h3>Resultado</h3>
-    <div id="resultadoNumero" style="font-size: 32px; font-weight: bold; text-align: center;">0</div>
+<h3>Resultado</h3>
+<div id="resultadoNumero" style="font-size:32px;text-align:center;">0</div>
 </div>
 
 <div class="json">
-    <strong>Respuesta JSON:</strong>
-    <pre id="jsonRespuesta">{}</pre>
+<strong>Respuesta JSON:</strong>
+<pre id="jsonRespuesta">{}</pre>
+</div>
+
+<hr>
+
+<h2>📡 Sensores IoT</h2>
+<div id="estadoIoT" class="estado">🟡 Conectando sensores...</div>
+
+<div class="card">
+<h3>🌡 Temperatura</h3>
+<div id="temp" class="valor">-- °C</div>
+</div>
+
+<div class="card">
+<h3>💧 Humedad</h3>
+<div id="hum" class="valor">-- %</div>
+</div>
+
+<div class="card">
+<h3>🌫 Calidad del aire</h3>
+<div id="aire" class="valor">-- AQI</div>
 </div>
 
 <script>
 const API_URL = 'http://localhost:3000/api';
+const API_IOT = 'http://localhost:3000/api/iot';
 
-const estado = document.getElementById('estadoAPI');
+const estadoAPI = document.getElementById('estadoAPI');
 const resultadoNumero = document.getElementById('resultadoNumero');
 const jsonRespuesta = document.getElementById('jsonRespuesta');
+
+const estadoIoT = document.getElementById("estadoIoT");
+const temp = document.getElementById("temp");
+const hum = document.getElementById("hum");
+const aire = document.getElementById("aire");
 
 // Verificar API
 fetch('http://localhost:3000')
 .then(res => {
     if (res.ok) {
-        estado.innerHTML = '🟢 API conectada';
-        estado.style.color = 'green';
+        estadoAPI.innerHTML = '🟢 API conectada';
+        estadoAPI.style.color = 'green';
     }
 })
 .catch(() => {
-    estado.innerHTML = '🔴 API no disponible (ejecuta node server.js)';
-    estado.style.color = 'red';
+    estadoAPI.innerHTML = '🔴 API no disponible (ejecuta node server.js)';
+    estadoAPI.style.color = 'red';
 });
 
+// Voz
+function hablar(texto) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const mensaje = new SpeechSynthesisUtterance(texto);
+    mensaje.lang = 'es-ES';
+    window.speechSynthesis.speak(mensaje);
+}
+
+// Operaciones
 function consumir(operacion) {
     const a = document.getElementById('num1').value;
     const b = document.getElementById('num2').value;
@@ -111,6 +146,7 @@ function consumir(operacion) {
     .then(data => {
         resultadoNumero.textContent = data.resultado;
         jsonRespuesta.textContent = JSON.stringify(data, null, 2);
+        hablar("El resultado es " + data.resultado);
     })
     .catch(err => {
         resultadoNumero.textContent = '❌ Error';
@@ -127,6 +163,7 @@ function consumirPorcentaje() {
     .then(data => {
         resultadoNumero.textContent = data.resultado;
         jsonRespuesta.textContent = JSON.stringify(data, null, 2);
+        hablar("El porcentaje es " + data.resultado);
     });
 }
 
@@ -138,17 +175,29 @@ function consumirSaludo() {
     .then(data => {
         resultadoNumero.textContent = '👋';
         jsonRespuesta.textContent = JSON.stringify(data, null, 2);
+        hablar(data.mensaje);
     });
 }
-function hablar(texto) {
-if (!window.speechSynthesis) {
-alert("Tu navegador no soporta síntesis de voz.");
-return;
+
+// IoT
+function cargarDatosIoT() {
+    fetch(API_IOT)
+    .then(res => res.json())
+    .then(data => {
+        estadoIoT.innerHTML = "🟢 Sensores conectados";
+        estadoIoT.style.color = "green";
+        temp.textContent = data.temperatura + " °C";
+        hum.textContent = data.humedad + " %";
+        aire.textContent = data.calidadAire + " AQI";
+    })
+    .catch(() => {
+        estadoIoT.innerHTML = "🔴 Sensores desconectados";
+        estadoIoT.style.color = "red";
+    });
 }
-const mensaje = new SpeechSynthesisUtterance(texto);
-mensaje.lang = 'es-ES';
-window.speechSynthesis.speak(mensaje);
-}
+
+setInterval(cargarDatosIoT, 5000);
+cargarDatosIoT();
 </script>
 
 </body>
